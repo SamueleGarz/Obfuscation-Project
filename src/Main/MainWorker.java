@@ -12,9 +12,12 @@ import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.jar.JarFile;
 
 public class MainWorker {
 
@@ -67,6 +70,9 @@ public class MainWorker {
     ///
     /// TODO: add detection, improve injection (See JarTools.JarWorker)
     void main(String[] args) {
+
+        Instant start = Instant.now();
+
         //Set arguments if present
         if(args.length<1){
             Helper.printResult("Additional arguments omitted.\nCurrent arguments:\n\tVERBOSE",VERBOSE);
@@ -156,6 +162,9 @@ public class MainWorker {
 
             List<DetectionData> detectionData=new ArrayList<>();
             for(File file: jarFiles){
+
+                if (file.isDirectory()) continue;
+
                 DetectionData temp=new DetectionData(file.toPath());
                 jarDetector.jarExplorer(temp);
                 detectionData.add(temp);
@@ -184,6 +193,8 @@ public class MainWorker {
             } catch (Exception e) {
                 Helper.printRed("Error while writing detection data into "+System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json"+":\n"+e);
             }
+
+            Helper.printResultCyan("Time elapsed (milliseconds)",String.valueOf(Duration.between(start,Instant.now()).toMillis()));
         }
 
     }

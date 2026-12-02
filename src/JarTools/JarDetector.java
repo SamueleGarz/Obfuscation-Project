@@ -1,5 +1,6 @@
 package JarTools;
 
+import BytecodeIteration.Detection.ClassTraveller.Length;
 import BytecodeIteration.Detection.ClassTraveller.LengthAndCount;
 import BytecodeIteration.Detection.ClassTraveller.Simple;
 import BytecodeIteration.Detection.MethodTraveller.B64;
@@ -26,9 +27,10 @@ public class JarDetector {
 //                ));
         detectionMethods.add(
                 new DetectionManagerBytecode(
-                        LengthAndCount::new,
-                        BytecodeIteration.Detection.MethodTraveller.LengthAndCount::new,
-                        "lengthAndCount"
+                        Length::new,
+                        BytecodeIteration.Detection.MethodTraveller.Length::new,
+                        "Length",
+                        4 //3 based on the paper, +1 for the <
                 )
         );
     }

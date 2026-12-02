@@ -11,8 +11,8 @@ public class Simple extends Abstract {
 
     List<String> valuesCleartext=new ArrayList<>();
 
-    protected Simple(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName) {
-        super(api, methodVisitor, dd, methodName);
+    protected Simple(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName, int threshold) {
+        super(api, methodVisitor, dd, methodName, threshold);
         valuesCleartext.add(
                 "dsv.su.se"
         );

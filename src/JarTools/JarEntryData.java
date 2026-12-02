@@ -8,6 +8,14 @@ import java.util.List;
 public class JarEntryData {
     public String entryName;
 
+    ///The result of the operation
+    ///In the case of Detection, whether obfuscation is present or not for example
+    public String result="";
+
+    public int score=0;
+
+    public String source="";
+
     private record payloadData(String location, String value, String type) {
         public String returnValues() {
                 return "{\"location\":\"" + location + "\", \"value\":\"" + value + "\", \"type\":\"" + type + "\"}";
@@ -15,15 +23,15 @@ public class JarEntryData {
     }
     List<payloadData> payload =new ArrayList<>();
 
-    public boolean addPayload(String location, String value, String type){
-        if(payload ==null || location.isBlank() || value.isBlank() || type.isBlank()) return false;
+    public int payloadSize(){return this.payload.size();}
+
+    public void addPayload(String location, String value, String type){
+        if(payload ==null || location.isBlank() || value.isBlank() || type.isBlank()) return;
         try{
             payload.add(new payloadData(location, value, type));
-            return true;
         }catch (Exception e){
             Helper.printRed("Error (JarFile): Unable to add to the payload list the payload from: "+location+": "+e);
         }
-        return false;
     }
 
     public JarEntryData(){
@@ -40,7 +48,9 @@ public class JarEntryData {
     ///
     ///  {
     ///
-    /// "name": "\<name\>"
+    /// "name": "\<name\>",
+    /// "result": "\<result\>",
+    /// "score": "\<score\>",
     ///
     /// "payloads": [
     ///
@@ -48,7 +58,12 @@ public class JarEntryData {
     ///
     /// ]}
     public String payloadsToJson(){
-        String ret="{\"name\":\""+this.entryName+"\",\"payloads\":[";
+        String ret="{\"name\":\""+this.entryName+"\"";
+        //only together they mean anything
+        if(!result.isBlank()){
+            ret=ret.concat(",\"result\":\""+this.result+"\",\"score\":\""+this.score+"\"");
+        }
+        ret=ret.concat(",\"payloads\":[");
         if(payload.isEmpty()) return ret.concat("]}");
 
         boolean notSingle=false;

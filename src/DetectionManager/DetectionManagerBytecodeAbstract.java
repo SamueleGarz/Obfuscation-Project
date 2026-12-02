@@ -14,18 +14,20 @@ public abstract class DetectionManagerBytecodeAbstract implements DetectionManag
     /// using Abstract::new
     @FunctionalInterface
     public interface InitiateClassTraveller{
-        Abstract create(int api, ClassVisitor classVisitor, JarEntryData dd, Abstract.InitiateMethodTraveller methodTraveller);
+        Abstract create(int api, ClassVisitor classVisitor, JarEntryData dd, Abstract.InitiateMethodTraveller methodTraveller, int threshold);
     }
 
     ///used to initialize the class traveller to be used
     private final InitiateClassTraveller initiateClassTraveller;
     private final Abstract.InitiateMethodTraveller methodTraveller;
-    private final String identifier;
+    public final String identifier;
+    public final int threshold;
 
-    DetectionManagerBytecodeAbstract(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, String identifier){
+    DetectionManagerBytecodeAbstract(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, String identifier, int threshold){
         this.initiateClassTraveller=ict;
         this.methodTraveller=methodTraveller;
         this.identifier=identifier;
+        this.threshold=threshold;
     }
 
     ///Explore the given classBytes using and ASM Class Reader and a Abstract
@@ -34,7 +36,7 @@ public abstract class DetectionManagerBytecodeAbstract implements DetectionManag
         JarEntryData result=new JarEntryData(entryName+identifier);
         ClassReader cr=new ClassReader(classBytes);
         ClassWriter cw=new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
-        Abstract detectionClassTraveller=this.initiateClassTraveller.create(ASM9,cw,result,methodTraveller);
+        Abstract detectionClassTraveller=this.initiateClassTraveller.create(ASM9,cw,result,methodTraveller, threshold);
         cr.accept(detectionClassTraveller,ClassReader.EXPAND_FRAMES);
 
         return result;

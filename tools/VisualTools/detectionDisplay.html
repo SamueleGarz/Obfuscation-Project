@@ -7,111 +7,338 @@
 <body>
 <div class="container py-5">
     <input type="file" id="picker" accept=".json" class="form-control mb-5">
+    <button type="button" class="theme-primary btn-solid btn-styled mb-5" id="removeWhite">
+        Empty Entries: On
+    </button>
     <div id="results" class="row"></div>
 </div>
 
 <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
 <script>
 
-
+    var showWhite=true;
 
     function render(data){
         const resDiv=document.getElementById("results");
+
+        //main list built by the MainWorker
         for(const result of data.results) {
 
-            const item=document.createElement("div");
-            item.innerText=result.filePath;
-            item.setAttribute("name","result");
+            //Holder with the name of the jar
+            const fileEntry=document.createElement("div");
+            fileEntry.innerText="+ "+result.filePath;
+            fileEntry.setAttribute("name","fileEntry");
+            fileEntry.wasClicked=false;
 
-            var emptyCheckResult=false;
+            fileEntry.onclick= function (e){
+                if(e.target!==this) return;
 
-            for(const entry of result.entryList){
-                const entryItem=document.createElement("div");
-                entryItem.className="bg-info border row d-none";
-                entryItem.innerText=entry.name;
-                entryItem.setAttribute("name","entry");
+                this.wasClicked=!this.wasClicked;
 
-                var emptycheck=false;
+                if(this.wasClicked) this.firstChild.nodeValue="-"+this.firstChild.nodeValue.slice(1);
+                else this.firstChild.nodeValue="+"+this.firstChild.nodeValue.slice(1);
 
-                for(const payload of entry.payloads){
-                    emptycheck=true;
-                    const payloadItem=document.createElement("div");
-                    payloadItem.className="bg-white border row d-none";
-                    var text="";
-                    console.log(payload);
-                    for(const [key,value] of Object.entries(payload)) text+="-"+key+": "+value+"\n";
-
-                    payloadItem.innerText=text;
-                    payloadItem.style.color="#000000";
-                    entryItem.append(payloadItem);
-                }
-                entryItem.dataset.notempty=emptycheck;
-
-                //using OR so that I need only one
-                emptyCheckResult=emptyCheckResult || emptycheck;
-
-                if(emptycheck){
-                    entryItem.className="bg-info border row d-none";
-                }else{
-                    entryItem.className="bg-white border row d-none";
-                    entryItem.style.color="#000000";
-                }
-                entryItem.onclick=function (e){
-                    if (e.target !== this) return;
-                    for(child of this.children){
-                        if(child.className.indexOf("d-none")>0){
-                            child.className="bg-white border row d-flex";
-                        }else{
-                            child.className="bg-white border row d-none";
-                        }
-                    }
-                };
-
-                item.dataset.notempty=emptyCheckResult;
-                item.append(entryItem);
-            }
-            item.onclick=function (e){
-                if (e.target !== this) return;
-                for(child of this.children){
+                for(const child of this.children){
                     if(child.className.indexOf("d-none")>0){
-                        if(child.dataset.notempty==="true"){
-                            child.className="bg-info border row d-flex";
+                        if(child.getAttribute("name")==="resultHolder"){
+                            if(child.dataset.notempty==="true"){
+                                child.firstChild.nodeValue="+"+child.firstChild.nodeValue.slice(1);
+                                if(child.dataset.ismalicious==="true"){
+                                    child.className="bg-success border row d-flex ms-1";
+                                }else{
+                                    child.className="bg-white border row d-flex ms-1";
+                                }
+                            }else{
+                                child.firstChild.nodeValue="-"+child.firstChild.nodeValue.slice(1);
+                                child.className="bg-secondary border row d-flex ms-1";
+                            }
                         }else{
-                            child.className="bg-white border row d-flex";
+                            if(child.dataset.notempty==="true"){
+                                child.className="bg-info border row d-flex ms-1";
+                            }else if(showWhite){
+                                child.className="bg-secondary border row d-flex ms-1";
+                            }
+                            if(child.children.length>0){
+                                child.firstChild.nodeValue="+"+child.firstChild.nodeValue.slice(1);
+                            }else{
+                                child.firstChild.nodeValue="-"+child.firstChild.nodeValue.slice(1);
+                            }
                         }
                     }else{
-                        child.className="bg-white border row d-none";
+                        child.className="bg-white border row d-none ms-1";
                     }
                 }
             };
 
-            if(emptyCheckResult){
-                item.className="bg-success fg-contrast-primary border row";
-            }else{
-                item.className="bg-secondary fg-contrast-primary border row";
+            //Holder for the results of the jar
+            const resultHolder=document.createElement("div");
+            resultHolder.innerText="+ Results";
+            resultHolder.setAttribute("name","resultHolder");
+            resultHolder.style.color="#000000";
+            resultHolder.className="bg-white border row d-none";
+
+            resultHolder.onclick=function (e){
+                if (e.target !== this) return;
+
+                this.wasClicked=!this.wasClicked;
+
+                if(this.dataset.notempty==="true"){
+                    if(this.wasClicked) this.firstChild.nodeValue="-"+this.firstChild.nodeValue.slice(1);
+                    else this.firstChild.nodeValue="+"+this.firstChild.nodeValue.slice(1);
+                }
+
+                for(const child of this.children){
+                    if(child.className.indexOf("d-none")>0){
+                        if(child.dataset.malicious==="true"){
+                            child.className="bg-warning border row d-flex ms-3";
+                        }else{
+                            child.className="bg-white border row d-flex ms-3";
+                        }
+                    }else{
+                        child.className="bg-white border row d-none ms-3";
+                    }
+                }
+            };
+
+            //holder for the class entries
+            const classHolder=document.createElement("div");
+            classHolder.innerText="+ Class entries";
+            classHolder.setAttribute("name","classHolder");
+            classHolder.style.color="#000000";
+            classHolder.className="bg-white border row d-none";
+
+            classHolder.onclick=function (e){
+                if (e.target !== this) return;
+
+                this.wasClicked=!this.wasClicked;
+
+                if(this.children.length>0){
+                    if(this.wasClicked) this.firstChild.nodeValue="-"+this.firstChild.nodeValue.slice(1);
+                    else this.firstChild.nodeValue="+"+this.firstChild.nodeValue.slice(1);
+                }
+
+                for(const child of this.children){
+                    if(child.className.indexOf("d-none")>0){
+                        if(child.dataset.notempty==="true"){
+                            child.firstChild.nodeValue="+"+child.firstChild.nodeValue.slice(1);
+                            child.className="bg-white border row d-flex ms-3";
+                        }else{
+                            child.firstChild.nodeValue="-"+child.firstChild.nodeValue.slice(1);
+                            child.className="bg-secondary border row d-flex ms-3";
+                        }
+                    }else{
+                        child.className="bg-white border row d-none ms-3";
+                    }
+                }
+            };
+
+            //iterate over all the results of the entry
+            let notEmptyResults=false;
+            let malicious=false;
+
+            if(result.hasOwnProperty("resultList")){
+                for(const resultEntry of result.resultList){
+                    notEmptyResults=true;
+                    const resultDiv=document.createElement("div");
+                    resultDiv.setAttribute("name","result")
+                    resultDiv.className="bg-info border row d-none";
+                    resultDiv.innerText="Result: "+resultEntry.result+"\nScore: "+resultEntry.score+"\nSource: "+resultEntry.source;
+                    malicious = malicious || resultEntry.result.includes("Positive");
+                    resultDiv.dataset.malicious=resultEntry.result.includes("Positive");
+
+                    resultHolder.append(resultDiv)
+                }
             }
 
-            resDiv.append(item);
+            resultHolder.dataset.ismalicious=malicious;
+
+            //Iterate over all the class-entries of the entry
+            let notEmptyClasses=false;
+
+            if(result.hasOwnProperty("entryList")){
+                for(const classEntry of result.entryList){
+                    const classDiv=document.createElement("div");
+                    classDiv.className="bg-info border row d-none";
+                    classDiv.innerText="+ "+classEntry.name;
+                    const extra= "result" in classEntry && "score" in classEntry ? "\nResult: "+classEntry.result+"\nScore: "+classEntry.score : ""
+                    classDiv.innerText+=classEntry.result+extra;
+                    classDiv.setAttribute("name","entry");
+
+                    let notEmptyEntry=false;
+
+                    //iterate over all the payloads of each class-entry
+                    if(classEntry.hasOwnProperty("payloads")){
+                        for(const payload of classEntry.payloads){
+                            notEmptyEntry=true;
+                            const payloadItem=document.createElement("div");
+                            payloadItem.className="bg-white border row d-none";
+                            let text="";
+                            for(const [key,value] of Object.entries(payload)) text+=key+": "+value+"\n";
+
+                            payloadItem.innerText=text;
+                            payloadItem.style.color="#000000";
+
+                            classDiv.append(payloadItem);
+                        }
+                        classDiv.dataset.notempty=notEmptyEntry;
+                    }
+
+                    classDiv.onclick=function (e){
+                        if (e.target !== this) return;
+
+                        this.wasClicked=!this.wasClicked;
+
+                        if(this.dataset.notempty==="true"){
+                            if(this.wasClicked) this.firstChild.nodeValue="-"+this.firstChild.nodeValue.slice(1);
+                            else this.firstChild.nodeValue="+"+this.firstChild.nodeValue.slice(1);
+                        }
+
+                        for(const child of this.children){
+                            if(child.className.indexOf("d-none")>0){
+                                child.className="bg-white border row d-flex ms-5";
+                            }else{
+                                child.className="bg-white border row d-none ms-5";
+                            }
+                        }
+                    };
+
+                    if(notEmptyEntry){
+                        classDiv.className="bg-info border row d-none";
+                    }else{
+                        classDiv.className="bg-white border row d-none";
+                        classDiv.style.color="#000000";
+                    }
+
+                    notEmptyClasses=notEmptyClasses || notEmptyEntry;
+
+                    classHolder.append(classDiv);
+                }
+            }
+
+
+
+            //
+            //
+            //
+            // for(const entry of result.entryList){
+            //     const entryItem=document.createElement("div");
+            //     entryItem.className="bg-info border row d-none";
+            //     entryItem.innerText=entry.name;
+            //     const extra= "result" in entry && "score" in entry ? "\nResult: "+entry.result+"\nScore: "+entry.score : ""
+            //     entryItem.innerText+=entry.result+extra;
+            //     entryItem.setAttribute("name","entry");
+            //
+            //     var emptycheck=false;
+            //
+            //     for(const payload of entry.payloads){
+            //         emptycheck=true;
+            //         const payloadItem=document.createElement("div");
+            //         payloadItem.className="bg-white border row d-none";
+            //         var text="";
+            //         for(const [key,value] of Object.entries(payload)) text+="-"+key+": "+value+"\n";
+            //
+            //         payloadItem.innerText=text;
+            //         payloadItem.style.color="#000000";
+            //         entryItem.append(payloadItem);
+            //     }
+            //     entryItem.dataset.notempty=emptycheck;
+            //
+            //     //using OR so that I need only one
+            //     emptyCheckResult=emptyCheckResult || emptycheck;
+            //
+            //     if(emptycheck){
+            //         entryItem.className="bg-info border row d-none";
+            //     }else{
+            //         entryItem.className="bg-white border row d-none";
+            //         entryItem.style.color="#000000";
+            //     }
+            //     entryItem.onclick=function (e){
+            //         if (e.target !== this) return;
+            //         for(child of this.children){
+            //             if(child.className.indexOf("d-none")>0){
+            //                 child.className="bg-white border row d-flex";
+            //             }else{
+            //                 child.className="bg-white border row d-none";
+            //             }
+            //         }
+            //     };
+            //
+            //     item.dataset.notempty=emptyCheckResult;
+            //     item.wasClicked=false;
+            //     item.append(entryItem);
+            // }
+            // item.onclick=function (e){
+            //     this.wasClicked=!this.wasClicked;
+            //     if (e.target !== this) return;
+            //     for(child of this.children){
+            //         if(child.className.indexOf("d-none")>0){
+            //             if(child.dataset.notempty==="true"){
+            //                 child.className="bg-info border row d-flex";
+            //             }else if(showWhite){
+            //                 child.className="bg-white border row d-flex";
+            //             }
+            //         }else{
+            //             child.className="bg-white border row d-none";
+            //         }
+            //     }
+            // };
+            //
+
+            resultHolder.dataset.notempty=notEmptyResults;
+            classHolder.dataset.notempty=notEmptyClasses;
+
+            if(notEmptyClasses || notEmptyResults){
+                if(malicious){
+                    fileEntry.className="bg-success fg-contrast-primary border row";
+                    fileEntry.style.color="#ffffff";
+                }else{
+                    fileEntry.className="bg-white fg-contrast-primary border row";
+                    fileEntry.style.color="#000000";
+                }
+            }else{
+                fileEntry.className="bg-secondary fg-contrast-primary border row";
+                fileEntry.style.color="#ffffff";
+            }
+
+            fileEntry.append(resultHolder);
+            fileEntry.append(classHolder);
+            resDiv.append(fileEntry);
         }
     }
 
     document.getElementById("picker").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if(!file) return;
+        document.getElementById("results").innerHTML="";
         try{
             render(JSON.parse(await file.text()));
-            // for(const result of data.results) {
-            //     console.log(result.filePath);
-            //     for(const entry of result.entryList){
-            //         console.log("\t"+entry.name);
-            //         for(const payload of entry.payloads){
-            //             console.log(payload)
-            //         }
-            //     }
-            // }
         } catch (err) {
             console.error("Invalid JSON:", err.message);
         }
     });
+
+    document.getElementById("removeWhite").onclick=function (e){
+        showWhite=!showWhite;
+        if(showWhite) this.innerText="Empty Entries: On";
+        else this.innerText="Empty Entries: Off"
+        for(const resEntry of document.getElementById("results").children){
+            const resEntryVisible=resEntry.wasClicked;
+            for(const entryChild of resEntry.children){
+                if(showWhite){
+                    if(entryChild.className.indexOf("d-none")>0 && resEntryVisible){
+                        if(entryChild.dataset.notempty==="true"){
+                            entryChild.className="bg-info border row d-flex";
+                        }else if(showWhite){
+                            entryChild.className="bg-white border row d-flex";
+                        }
+                    }
+                }else{
+                    if(!(entryChild.dataset.notempty==="true")){
+                        entryChild.className="bg-white border row d-none";
+                    }
+                }
+            }
+        }
+    };
 </script>
 </body>

@@ -1,7 +1,6 @@
 package BytecodeIteration.Detection.ClassTraveller;
 
 import JarTools.JarEntryData;
-import Main.Helper;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -25,8 +24,8 @@ public class LengthAndCount extends Abstract{
     private final int LENGTH_THRESHOLD=3+1;
     private final int REPETITION_THRESHOLD=33;
 
-    public LengthAndCount(int api, ClassVisitor classVisitor, JarEntryData jarEntryData, InitiateMethodTraveller methodTraveller) {
-        super(api, classVisitor, jarEntryData, methodTraveller);
+    public LengthAndCount(int api, ClassVisitor classVisitor, JarEntryData jarEntryData, InitiateMethodTraveller methodTraveller, int threshold) {
+        super(api, classVisitor, jarEntryData, methodTraveller,threshold);
     }
 
     @Override
@@ -98,8 +97,7 @@ public class LengthAndCount extends Abstract{
             wordCount.merge(name, 1, Integer::sum);
         }
 
-
-        return methodTraveller.create(this.api,base,this.detectionData, name+"-"+descriptor);
+        return methodTraveller.create(this.api,base,this.detectionData, name+"-"+descriptor, threshold);
     }
 
     @Override

@@ -24,8 +24,8 @@ public class B64 extends Abstract {
             return false;
         }
     }
-    public B64(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName) {
-        super(api, methodVisitor, dd, methodName);
+    public B64(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName, int threshold) {
+        super(api, methodVisitor, dd, methodName, threshold);
     }
 
     @Override

@@ -2,7 +2,6 @@ package BytecodeIteration.Detection.MethodTraveller;
 
 import JarTools.JarEntryData;
 import org.objectweb.asm.Handle;
-import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 
 import java.util.HashMap;
@@ -22,9 +21,10 @@ public class LengthAndCount extends Abstract{
     private final int LENGTH_THRESHOLD=3;
     private final int REPETITION_THRESHOLD=33;
 
-    public LengthAndCount(int api, MethodVisitor methodVisitor, JarEntryData jarEntryData, String methodName) {
-        super(api, methodVisitor, jarEntryData, methodName);
+    public LengthAndCount(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName, int threshold) {
+        super(api, methodVisitor, dd, methodName, threshold);
     }
+
 
     @Override
     public void visitFieldInsn(int opcode,

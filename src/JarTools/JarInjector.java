@@ -53,7 +53,8 @@ public class JarInjector {
                 "simpleInjection"
         ));
         obfuscators.add(new ObfuscationManagerProGuard(
-                "proGuard"
+                "proGuardNoSettings_",
+                ""
         ));
         obfuscators.add(new ObfuscationManagerBytecode(
                 InjectionClassTravellerSimple::new,
@@ -63,6 +64,42 @@ public class JarInjector {
                 List.of(),
                 "noInjection"
         ));
+
+
+        String[] arguments={"-dontshrink","-dontoptimize","-optimizeaggressively","-dontobfuscate"};
+        String[] prefixes={"NoShrink","NoOptimize","AggressiveOptimize","NoObfuscation"};
+
+        int combinations=(int)Math.pow(2d, (double) arguments.length);
+
+        for(int i=0;i<combinations;i++){
+            //the 1 is there because this removes the leading 1 created by 2^n and actually is a representation of i
+            String currentCombination=Integer.toBinaryString(combinations| i).substring(1);
+            String currentSetting="";
+            String currentPrefix="proGuard";
+            for(int j=0;j<arguments.length;j++){
+               if(currentCombination.charAt(j)=='1'){
+                   currentSetting=currentSetting.concat(arguments[j]+" ");
+                   currentPrefix=currentPrefix.concat(prefixes[j]);
+               }
+            }
+            if(currentSetting.isBlank()){
+                currentPrefix=currentPrefix.concat("NoSettings");
+            }
+
+            //skip possible situations that can cause conflicts
+            if(currentSetting.contains("-dontoptimize") && currentSetting.contains("-optimizeaggressively")) continue;
+
+//            currentPrefix=currentPrefix.concat("_");
+//            System.out.println(currentPrefix);
+//            System.out.println(currentSetting);
+//            System.out.println("\n------------\n");
+
+            obfuscators.add(new ObfuscationManagerProGuard(
+                    currentPrefix,
+                    currentSetting
+            ));
+        }
+
     }
 
     /// Generates the JarTools.InjectionData by looking at the entrypoint of the major plugin loaders specified in PluginType

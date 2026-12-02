@@ -15,13 +15,19 @@ import java.util.jar.JarFile;
 
 public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
 
-    private final String suffix;
+    private final String prefix;
+    private final String settings;
 
     private HashMap<String, List<genericStorageStringBool>> dependencies;
     private List<String> visited;
 
-    public ObfuscationManagerProGuard(String suffix){
-        this.suffix=suffix;
+    /// Generates jars using ProGuard
+    ///
+    /// @param prefix the prefix for the output jar
+    /// @param settings the extra settings to pass to ProGuard for the creation of jars
+    public ObfuscationManagerProGuard(String prefix, String settings){
+        this.prefix = prefix;
+        this.settings=settings;
     }
 
 
@@ -39,7 +45,8 @@ public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
 
     public void writeToConfig(JarFile jar, InjectionData data, String configName){
         try(FileWriter writer=new FileWriter(configName)){
-            writer.write("-injars "+Path.of(jar.getName()).toAbsolutePath()+"\n-outjars "+Path.of("data/Jars/"+suffix+ Path.of(jar.getName()).getFileName()).toAbsolutePath()+"\n");
+            if(this.settings.startsWith("-")) writer.write(settings+"\n");
+            writer.write("-injars "+Path.of(jar.getName()).toAbsolutePath()+"\n-outjars "+Path.of("data/Jars/"+ prefix + Path.of(jar.getName()).getFileName()).toAbsolutePath()+"\n");
             for(String entry: data.main){
                 writer.write("-keep class "+entry.strip().replace(".class","").replace("/",".")+"\n");
             }
