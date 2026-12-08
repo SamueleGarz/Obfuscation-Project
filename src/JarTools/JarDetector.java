@@ -1,11 +1,10 @@
 package JarTools;
 
-import BytecodeIteration.Detection.ClassTraveller.Length;
-import BytecodeIteration.Detection.ClassTraveller.LengthAndCount;
-import BytecodeIteration.Detection.ClassTraveller.Simple;
-import BytecodeIteration.Detection.MethodTraveller.B64;
-import DetectionManager.DetectionManagerInterface;
-import DetectionManager.DetectionManagerBytecode;
+import BytecodeIteration.Detection.ClassTraveller.Count;
+import BytecodeIteration.Detection.ClassTraveller.PercentageLength;
+import BytecodeIteration.Detection.ClassTraveller.SimpleLength;
+import DetectionManager.Bytecode;
+import DetectionManager.Interface;
 import Main.Helper;
 
 import java.util.ArrayList;
@@ -16,22 +15,45 @@ public class JarDetector {
 
     boolean VERBOSE=false;
 
-    List<DetectionManagerInterface> detectionMethods=new ArrayList<>();
+    List<Interface> detectionMethods=new ArrayList<>();
 
     public JarDetector(){
 //        detectionMethods.add(
-//                new DetectionManagerBytecode(
+//                new Bytecode(
 //                        Simple::new,
 //                        B64::new,
 //                        "base64Detection"
 //                ));
+//        detectionMethods.add(
+//                new Bytecode(
+//                        SimpleLength::new,
+//                        BytecodeIteration.Detection.MethodTraveller.SimpleLength::new,
+//                        "SimpleLength",
+//                        0,
+//                        4
+//                )
+//                //visitor threshold= 3 based on the paper +1 for the <
+//        );
+//
+//        detectionMethods.add(
+//                new Bytecode(
+//                        Count::new,
+//                        BytecodeIteration.Detection.MethodTraveller.Count::new,
+//                        "Count",
+//                        0,
+//                        33
+//                )
+//                //visitor threshold= 3 based on the paper +1 for the <
+//        );
         detectionMethods.add(
-                new DetectionManagerBytecode(
-                        Length::new,
-                        BytecodeIteration.Detection.MethodTraveller.Length::new,
-                        "Length",
-                        4 //3 based on the paper, +1 for the <
+                new Bytecode(
+                        PercentageLength::new,
+                        BytecodeIteration.Detection.MethodTraveller.PercentageLength::new,
+                        "Percentage",
+                        50,
+                        4
                 )
+                //visitor threshold= 3 based on the paper +1 for the <
         );
     }
 
@@ -44,7 +66,7 @@ public class JarDetector {
     ///
     public void jarExplorer(DetectionData data){
         try(JarFile jar=new JarFile(data.filePath.toString())){
-            for(DetectionManagerInterface detectionManagerInterface :detectionMethods){
+            for(Interface detectionManagerInterface :detectionMethods){
                 detectionManagerInterface.detect(jar,data);
             }
         }catch (Exception e){

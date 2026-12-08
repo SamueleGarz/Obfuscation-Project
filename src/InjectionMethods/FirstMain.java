@@ -4,7 +4,7 @@ import JarTools.InjectionData;
 
 import java.util.jar.JarEntry;
 
-public class InjectionMethodFirstMain implements InjectionMethodInterface {
+public class FirstMain implements Interface {
     private int helperCounter=0;
 
     @Override

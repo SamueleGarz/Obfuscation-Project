@@ -7,6 +7,7 @@ import JarTools.JarDetector;
 import JarTools.JarInjector;
 import com.sun.tools.jconsole.JConsoleContext;
 
+import java.awt.*;
 import java.io.File;
 import java.io.FileWriter;
 import java.nio.file.Files;
@@ -70,7 +71,7 @@ public class MainWorker {
     ///
     /// TODO: add detection, improve injection (See JarTools.JarWorker)
     void main(String[] args) {
-
+        Toolkit.getDefaultToolkit().beep();
         Instant start = Instant.now();
 
         //Set arguments if present
@@ -145,10 +146,23 @@ public class MainWorker {
 
                 }
             }
-            Helper.print("Injection Data: ");
-            for(InjectionData d:injectionData){
-                d.printNonEmpty("\t");
+            Date date = new Date() ;
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss") ;
+            try(FileWriter writer=new FileWriter(System.getProperty("data.dir","data")+"/Outputs/Injection/"+dateFormat.format(date)+".json")){
+                writer.write("{\"InjectionResults\":[\n");
+                boolean notSingle=false;
+                for(InjectionData d:injectionData){
+                    if(notSingle) writer.write(",\n");
+                    else writer.write("\n");
+                    writer.write(d.getJson());
+                    notSingle=true;
+                }
+                writer.write("]}");
+            } catch (Exception e) {
+                Helper.printRed("Error while writing detection data into "+System.getProperty("data.dir","data")+"/Outputs/Injection/"+dateFormat.format(date)+".json"+":\n"+e);
             }
+
+            Helper.printResultCyan("Injection - Time elapsed (milliseconds)",String.valueOf(Duration.between(start,Instant.now()).toMillis()));
         }
 
         if(OPERATION==0 || OPERATION==2){
@@ -181,7 +195,7 @@ public class MainWorker {
             Date date = new Date() ;
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss") ;
             try(FileWriter writer=new FileWriter(System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json")){
-                writer.write("{\"results\":[\n");
+                writer.write("{\"DetectionResults\":[\n");
                 boolean notSingle=false;
                 for(DetectionData d:detectionData){
                     if(notSingle) writer.write(",\n");
@@ -194,8 +208,8 @@ public class MainWorker {
                 Helper.printRed("Error while writing detection data into "+System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json"+":\n"+e);
             }
 
-            Helper.printResultCyan("Time elapsed (milliseconds)",String.valueOf(Duration.between(start,Instant.now()).toMillis()));
+            Helper.printResultCyan("Detection - Time elapsed (milliseconds)",String.valueOf(Duration.between(start,Instant.now()).toMillis()));
         }
-
+        Toolkit.getDefaultToolkit().beep();
     }
 }

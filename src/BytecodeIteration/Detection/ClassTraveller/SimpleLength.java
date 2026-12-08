@@ -5,12 +5,12 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 
-public class Length extends Abstract{
+public class SimpleLength extends Abstract{
     private final int LENGTH_THRESHOLD;
 
     /// Used to detect the presence of identifiers (Method / handlers / Classes) names that are longer than threshold
-    /// @param threshold Here, the Length Threshold for the detection of identifiers
-    public Length(int api, ClassVisitor classVisitor, JarEntryData jarEntryData, InitiateMethodTraveller methodTraveller, int threshold) {
+    /// @param threshold Here, the SimpleLength Threshold for the detection of identifiers
+    public SimpleLength(int api, ClassVisitor classVisitor, JarEntryData jarEntryData, InitiateMethodTraveller methodTraveller, int threshold) {
         super(api, classVisitor, jarEntryData, methodTraveller,threshold);
         this.LENGTH_THRESHOLD=threshold;
     }
@@ -24,19 +24,19 @@ public class Length extends Abstract{
                       String[] interfaces){
         if (!name.isBlank()) {
             if (name.length() < LENGTH_THRESHOLD) {
-                this.detectionData.addPayload(detectionData.entryName,name,"className");
+                this.detectionData.addPayload(detectionData.entryName,name,"Length_Class_Visitor-ClassName");
             }
         }
         if (!superName.isBlank()) {
             if (superName.length() < LENGTH_THRESHOLD) {
-                this.detectionData.addPayload(detectionData.entryName,superName,"classSuperName");
+                this.detectionData.addPayload(detectionData.entryName,superName,"Length_Class_Visitor-ClassSuperName");
 
             }
         }
         for(String nameInterface: interfaces){
             if (!nameInterface.isBlank()) {
                 if (nameInterface.length() < LENGTH_THRESHOLD ) {
-                    this.detectionData.addPayload(detectionData.entryName,nameInterface,"classInterfacerName");
+                    this.detectionData.addPayload(detectionData.entryName,nameInterface,"Length_Class_Visitor-ClassInterfacerName");
                 }
             }
         }
@@ -51,7 +51,7 @@ public class Length extends Abstract{
                                    Object value){
         if(!name.isBlank()){
             if(name.length()<LENGTH_THRESHOLD){
-                this.detectionData.addPayload(detectionData.entryName,name,"ClassField");
+                this.detectionData.addPayload(detectionData.entryName,name,"Length_Class_Visitor-ClassField");
             }
         }
         return super.visitField(access,name,descriptor,signature,value);
@@ -62,7 +62,7 @@ public class Length extends Abstract{
         MethodVisitor base=super.visitMethod(access,name,descriptor,signature,exceptions);
         if (!name.isBlank()) {
             if (name.length() < LENGTH_THRESHOLD) {
-                this.detectionData.addPayload(detectionData.entryName,name,"methodName");
+                this.detectionData.addPayload(detectionData.entryName,name,"Length_Class_Visitor-MethodName");
 
             }
         }

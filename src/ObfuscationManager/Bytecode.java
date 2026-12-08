@@ -1,12 +1,11 @@
 package ObfuscationManager;
 
-import BytecodeIteration.Injection.InjectionClassTravellerAbstract;
-import InjectionMethods.InjectionMethodInterface;
+import BytecodeIteration.Injection.ClassTraveller.Abstract;
 import JarTools.InjectionData;
 import JarTools.JarEntryData;
 import Main.Helper;
 import PayloadGenerators.PayloadData;
-import PayloadGenerators.PayloadGeneratorInterface;
+import PayloadGenerators.Interface;
 import org.objectweb.asm.MethodVisitor;
 
 import java.io.BufferedOutputStream;
@@ -21,12 +20,13 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
-public class ObfuscationManagerBytecode extends ObfuscatorManagerBytecodeAbstract{
+public class Bytecode extends BytecodeAbstract {
 
-    private final List<PayloadGeneratorInterface<Consumer<MethodVisitor>>> payloadGenerators;
-    private final List<InjectionMethodInterface> injectionMethods;
+    private final List<Interface<Consumer<MethodVisitor>>> payloadGenerators;
+    private final List<InjectionMethods.Interface> injectionMethods;
     private final List<String> bases;
-    private final String suffix;
+    private final String prefix;
+    private final boolean willObfuscate;
 
     /// This class takes a series of generators to produce a payload to be consumed inside a method traveller's insert code.
     ///
@@ -35,20 +35,21 @@ public class ObfuscationManagerBytecode extends ObfuscatorManagerBytecodeAbstrac
     /// @param generators       the list of generators to be used to produce payloads.
     /// @param injectionMethods the list of injection methods. Each generator will be associated with an injectionMethod. If there are fewer methods than generators, the last method will be used for all remaining generators.
     /// @param bases            as above, list of strings to be passed to the generators. If fewer are passed, the last one will be repeated.
-    /// @param suffix           The suffix to be used when naming the jars produced by the instance
-    public ObfuscationManagerBytecode(InitiateClassTraveller ict, InjectionClassTravellerAbstract.InitiateMethodTraveller methodTraveller, List<PayloadGeneratorInterface<Consumer<MethodVisitor>>> generators, List<InjectionMethodInterface> injectionMethods, List<String> bases, String suffix) {
+    /// @param prefix           The suffix to be used when naming the jars produced by the instance
+    public Bytecode(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, List<Interface<Consumer<MethodVisitor>>> generators, List<InjectionMethods.Interface> injectionMethods, List<String> bases, String prefix, boolean willObfuscate) {
         super(ict, methodTraveller);
         this.payloadGenerators=generators;
         this.injectionMethods=injectionMethods;
         this.bases=bases;
-        this.suffix=suffix;
+        this.prefix = prefix;
+        this.willObfuscate = willObfuscate;
     }
 
     @Override
     public void inject(JarFile jar, InjectionData data) {
-        try(JarOutputStream out=new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(Path.of("data/Jars/"+suffix+Path.of(jar.getName()).getFileName()))))){
+        try(JarOutputStream out=new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(Path.of("data/Jars/"+ prefix +Path.of(jar.getName()).getFileName()))))){
             //reset before a new loop to ensure accuracy
-            for (InjectionMethodInterface injectionMethod:injectionMethods){
+            for (InjectionMethods.Interface injectionMethod:injectionMethods){
                 injectionMethod.initiate();
             }
             Enumeration<JarEntry> entries= jar.entries();
@@ -74,13 +75,17 @@ public class ObfuscationManagerBytecode extends ObfuscatorManagerBytecodeAbstrac
                         out.putNextEntry(new JarEntry(entry.getName()));
                         out.write(res);
                         out.closeEntry();
+
+                        entryData.result="data/Jars/"+ prefix +Path.of(jar.getName()).getFileName();
+                        entryData.score=willObfuscate ? 1 : 0;
+
                         data.addEntry(entryData);
                     }catch (Exception e){
                         Helper.printRed("\tError (Injection): Exception arose on the inputStream of "+entry.getRealName()+":\n"+e);
                     }
 
                     //Reset all the methods
-                    for (InjectionMethodInterface injectionMethod:injectionMethods){
+                    for (InjectionMethods.Interface injectionMethod:injectionMethods){
                         injectionMethod.reset();
                     }
 
@@ -92,6 +97,5 @@ public class ObfuscationManagerBytecode extends ObfuscatorManagerBytecodeAbstrac
         } catch (Exception e) {
             Helper.printRed("\tError (Injection): Exception arose while creating the JarOutputStream for "+Path.of(jar.getName()).getFileName()+": \n"+e);
         }
-        data.filePath=Path.of("data/Jars/"+Path.of(jar.getName()).getFileName());
     }
 }

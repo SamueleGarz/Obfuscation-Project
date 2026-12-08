@@ -1,4 +1,4 @@
-package BytecodeIteration.Injection;
+package BytecodeIteration.Injection.ClassTraveller;
 
 import JarTools.JarEntryData;
 import PayloadGenerators.PayloadData;
@@ -8,10 +8,10 @@ import org.objectweb.asm.MethodVisitor;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class InjectionClassTravellerSimple extends InjectionClassTravellerAbstract{
+public class Simple extends Abstract {
     JarEntryData injectionData;
 
-    public InjectionClassTravellerSimple(int api, ClassVisitor classVisitor, List<PayloadData<Consumer<MethodVisitor>>> payloads, InitiateMethodTraveller methodTraveller, JarEntryData data) {
+    public Simple(int api, ClassVisitor classVisitor, List<PayloadData<Consumer<MethodVisitor>>> payloads, InitiateMethodTraveller methodTraveller, JarEntryData data) {
         super(api, classVisitor, payloads, methodTraveller, data);
         this.injectionData=data;
     }

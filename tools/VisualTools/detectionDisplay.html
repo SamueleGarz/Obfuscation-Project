@@ -6,9 +6,13 @@
 
 <body>
 <div class="container py-5">
-    <input type="file" id="picker" accept=".json" class="form-control mb-5">
+    <input type="file" id="pickerDetection" accept=".json" class="form-control mb-5" placeholder="Detection Results">
+    <input type="file" id="pickerInjection" accept=".json" class="form-control mb-5" placeholder="Dataset Truths">
     <button type="button" class="theme-primary btn-solid btn-styled mb-5" id="removeWhite">
         Empty Entries: On
+    </button>
+    <button type="button" class="theme-primary btn-solid btn-styled mb-5" id="clearTruths">
+        Reset Truths
     </button>
     <div id="results" class="row"></div>
 </div>
@@ -18,11 +22,14 @@
 
     var showWhite=true;
 
-    function render(data){
+    const truths=new Map();
+
+    function renderDetection(data){
+
         const resDiv=document.getElementById("results");
 
         //main list built by the MainWorker
-        for(const result of data.results) {
+        for(const result of data.DetectionResults) {
 
             //Holder with the name of the jar
             const fileEntry=document.createElement("div");
@@ -180,8 +187,8 @@
 
                             classDiv.append(payloadItem);
                         }
-                        classDiv.dataset.notempty=notEmptyEntry;
                     }
+                    classDiv.dataset.notempty=notEmptyEntry;
 
                     classDiv.onclick=function (e){
                         if (e.target !== this) return;
@@ -215,90 +222,37 @@
                 }
             }
 
-
-
-            //
-            //
-            //
-            // for(const entry of result.entryList){
-            //     const entryItem=document.createElement("div");
-            //     entryItem.className="bg-info border row d-none";
-            //     entryItem.innerText=entry.name;
-            //     const extra= "result" in entry && "score" in entry ? "\nResult: "+entry.result+"\nScore: "+entry.score : ""
-            //     entryItem.innerText+=entry.result+extra;
-            //     entryItem.setAttribute("name","entry");
-            //
-            //     var emptycheck=false;
-            //
-            //     for(const payload of entry.payloads){
-            //         emptycheck=true;
-            //         const payloadItem=document.createElement("div");
-            //         payloadItem.className="bg-white border row d-none";
-            //         var text="";
-            //         for(const [key,value] of Object.entries(payload)) text+="-"+key+": "+value+"\n";
-            //
-            //         payloadItem.innerText=text;
-            //         payloadItem.style.color="#000000";
-            //         entryItem.append(payloadItem);
-            //     }
-            //     entryItem.dataset.notempty=emptycheck;
-            //
-            //     //using OR so that I need only one
-            //     emptyCheckResult=emptyCheckResult || emptycheck;
-            //
-            //     if(emptycheck){
-            //         entryItem.className="bg-info border row d-none";
-            //     }else{
-            //         entryItem.className="bg-white border row d-none";
-            //         entryItem.style.color="#000000";
-            //     }
-            //     entryItem.onclick=function (e){
-            //         if (e.target !== this) return;
-            //         for(child of this.children){
-            //             if(child.className.indexOf("d-none")>0){
-            //                 child.className="bg-white border row d-flex";
-            //             }else{
-            //                 child.className="bg-white border row d-none";
-            //             }
-            //         }
-            //     };
-            //
-            //     item.dataset.notempty=emptyCheckResult;
-            //     item.wasClicked=false;
-            //     item.append(entryItem);
-            // }
-            // item.onclick=function (e){
-            //     this.wasClicked=!this.wasClicked;
-            //     if (e.target !== this) return;
-            //     for(child of this.children){
-            //         if(child.className.indexOf("d-none")>0){
-            //             if(child.dataset.notempty==="true"){
-            //                 child.className="bg-info border row d-flex";
-            //             }else if(showWhite){
-            //                 child.className="bg-white border row d-flex";
-            //             }
-            //         }else{
-            //             child.className="bg-white border row d-none";
-            //         }
-            //     }
-            // };
-            //
-
             resultHolder.dataset.notempty=notEmptyResults;
             classHolder.dataset.notempty=notEmptyClasses;
 
             if(notEmptyClasses || notEmptyResults){
-                if(malicious){
-                    fileEntry.className="bg-success fg-contrast-primary border row";
-                    fileEntry.style.color="#ffffff";
+                if(truths.size<1){
+                    if(malicious){
+                        fileEntry.className="bg-success fg-contrast-primary border row";
+                        fileEntry.style.color="#ffffff";
+                    }else{
+                        fileEntry.className="bg-white fg-contrast-primary border row";
+                        fileEntry.style.color="#000000";
+                    }
                 }else{
-                    fileEntry.className="bg-white fg-contrast-primary border row";
-                    fileEntry.style.color="#000000";
+                    if(truths.has(result.filePath)){
+                        if(truths.get(result.filePath) === malicious){
+                            fileEntry.className="bg-success fg-contrast-primary border row";
+                            fileEntry.style.color="#ffffff";
+                        }else{
+                            fileEntry.className="bg-danger fg-contrast-primary border row";
+                            fileEntry.style.color="#000000";
+                        }
+                    }else{
+                        fileEntry.className="bg-secondary fg-contrast-primary border row";
+                        fileEntry.style.color="#ffffff";
+                    }
                 }
             }else{
                 fileEntry.className="bg-secondary fg-contrast-primary border row";
                 fileEntry.style.color="#ffffff";
             }
+            fileEntry.dataset.ismalicious=malicious;
 
             fileEntry.append(resultHolder);
             fileEntry.append(classHolder);
@@ -306,12 +260,37 @@
         }
     }
 
-    document.getElementById("picker").addEventListener("change", async (e) => {
+    function renderInjection(data){
+        truths.clear();
+        for(const source of data.InjectionResults){
+            if(source.hasOwnProperty("generatedJars")){
+                for(const obfuscated of source.generatedJars){
+                    truths.set(obfuscated.result,obfuscated.score==="1")
+                }
+            }
+        }
+    }
+
+    document.getElementById("pickerDetection").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if(!file) return;
         document.getElementById("results").innerHTML="";
         try{
-            render(JSON.parse(await file.text()));
+            const data=JSON.parse(await file.text());
+            if(data.hasOwnProperty("DetectionResults")) renderDetection(data);
+            if(data.hasOwnProperty("InjectionResults")) renderInjection(data);
+        } catch (err) {
+            console.error("Invalid JSON:", err.message);
+        }
+    });
+    document.getElementById("pickerInjection").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        document.getElementById("results").innerHTML="";
+        try{
+            const data=JSON.parse(await file.text());
+            if(data.hasOwnProperty("DetectionResults")) renderDetection(data);
+            if(data.hasOwnProperty("InjectionResults")) renderInjection(data);
         } catch (err) {
             console.error("Invalid JSON:", err.message);
         }
@@ -340,5 +319,9 @@
             }
         }
     };
+
+    document.getElementById("clearTruths").onclick=function (e){
+        truths.clear();
+    }
 </script>
 </body>

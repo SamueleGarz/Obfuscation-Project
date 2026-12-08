@@ -1,4 +1,4 @@
-package BytecodeIteration.Injection;
+package BytecodeIteration.Injection.MethodTraveller;
 
 import JarTools.JarEntryData;
 import PayloadGenerators.PayloadData;
@@ -7,7 +7,7 @@ import org.objectweb.asm.MethodVisitor;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class InjectionMethodTravellerAbstract extends MethodVisitor{
+public class Abstract extends MethodVisitor{
     ///Name of the method being observed
     public final String methodName;
 
@@ -16,7 +16,7 @@ public class InjectionMethodTravellerAbstract extends MethodVisitor{
 
     JarEntryData injectionData;
 
-    protected InjectionMethodTravellerAbstract(int api, MethodVisitor methodVisitor, String methodName, List<PayloadData<Consumer<MethodVisitor>>> payloads, JarEntryData data) {
+    protected Abstract(int api, MethodVisitor methodVisitor, String methodName, List<PayloadData<Consumer<MethodVisitor>>> payloads, JarEntryData data) {
         super(api, methodVisitor);
         this.methodName=methodName;
         this.payloads=payloads;

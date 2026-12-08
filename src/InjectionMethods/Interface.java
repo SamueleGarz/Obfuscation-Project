@@ -5,7 +5,7 @@ import JarTools.InjectionData;
 import java.util.jar.JarEntry;
 
 ///Mainly used in the InjectionMethods Enum as an interface to reference
-public interface InjectionMethodInterface {
+public interface Interface {
 
     ///Based on the data in the parameters, determine if the conditions are met for injection
     /// @param entry the JarEntry that is currently being visited

@@ -4,10 +4,10 @@ import JarTools.JarEntryData;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 
-public class Length extends Abstract{
+public class SimpleLength extends Abstract{
     private final int LENGTH_THRESHOLD;
 
-    public Length(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName, int threshold) {
+    public SimpleLength(int api, MethodVisitor methodVisitor, JarEntryData dd, String methodName, int threshold) {
         super(api, methodVisitor, dd, methodName, threshold);
         this.LENGTH_THRESHOLD=threshold;
     }
@@ -20,7 +20,7 @@ public class Length extends Abstract{
                                String descriptor){
         if(!name.isBlank()){
             if(name.length()<LENGTH_THRESHOLD){
-                this.detectionData.addPayload(methodName,name,"Field_"+owner);
+                this.detectionData.addPayload(methodName,name,"Length_Method_Visitor-Field_"+owner);
             }
         }
         super.visitFieldInsn(opcode,owner,name,descriptor);
@@ -34,7 +34,7 @@ public class Length extends Abstract{
                                 boolean isInterface){
         if(!name.isBlank()){
             if(name.length()<LENGTH_THRESHOLD ){
-                this.detectionData.addPayload(methodName,name,"Method_"+owner);
+                this.detectionData.addPayload(methodName,name,"Length_Method_Visitor-Method_"+owner);
 
             }
         }
@@ -49,14 +49,14 @@ public class Length extends Abstract{
                                        Object... bootstrapMethodArguments){
         if(!name.isBlank()){
             if(name.length()<LENGTH_THRESHOLD ){
-                this.detectionData.addPayload(methodName,name,"Dynamic");
+                this.detectionData.addPayload(methodName,name,"Length_Method_Visitor-Dynamic");
 
             }
         }
         String handleName=bootstrapMethodHandle.getName();
         if(!handleName.isBlank()){
             if(handleName.length()<LENGTH_THRESHOLD ){
-                this.detectionData.addPayload(methodName,name,"Handle");
+                this.detectionData.addPayload(methodName,name,"Length_Method_Visitor-Handle");
 
             }
         }
@@ -69,7 +69,7 @@ public class Length extends Abstract{
             String name=((Handle) value).getName();
             if(!name.isBlank()){
                 if(name.length()<LENGTH_THRESHOLD ){
-                    this.detectionData.addPayload(methodName,name,"HandleLdc");
+                    this.detectionData.addPayload(methodName,name,"Length_Method_Visitor-HandleLdc");
                 }
             }
         }

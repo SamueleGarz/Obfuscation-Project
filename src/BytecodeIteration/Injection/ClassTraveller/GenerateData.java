@@ -1,4 +1,4 @@
-package BytecodeIteration.Injection;
+package BytecodeIteration.Injection.ClassTraveller;
 
 import JarTools.InjectionData;
 import org.objectweb.asm.AnnotationVisitor;
@@ -6,12 +6,12 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-public class GenerateDataClassTraveller extends ClassVisitor {
+public class GenerateData extends ClassVisitor {
 
     InjectionData data;
     String name;
 
-    public GenerateDataClassTraveller(int api, InjectionData data, String filePath) {
+    public GenerateData(int api, InjectionData data, String filePath) {
         super(api);
         this.data=data;
         this.name=filePath;
@@ -27,7 +27,7 @@ public class GenerateDataClassTraveller extends ClassVisitor {
 
     @Override
     public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions){
-        return new GenerateDataMethodTraveller(Opcodes.ASM9,data,this.name);
+        return new BytecodeIteration.Injection.MethodTraveller.GenerateData(Opcodes.ASM9,data,this.name);
     }
 
 }

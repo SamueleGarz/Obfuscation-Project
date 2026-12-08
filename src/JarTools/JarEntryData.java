@@ -64,7 +64,7 @@ public class JarEntryData {
             ret=ret.concat(",\"result\":\""+this.result+"\",\"score\":\""+this.score+"\"");
         }
         ret=ret.concat(",\"payloads\":[");
-        if(payload.isEmpty()) return ret.concat("]}");
+        if(payload==null || payload.isEmpty()) return ret.concat("]}");
 
         boolean notSingle=false;
 

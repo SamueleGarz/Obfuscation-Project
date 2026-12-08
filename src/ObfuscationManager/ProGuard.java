@@ -1,6 +1,7 @@
 package ObfuscationManager;
 
 import JarTools.InjectionData;
+import JarTools.JarEntryData;
 import Main.Helper;
 import Main.commandExecute;
 
@@ -13,27 +14,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.jar.JarFile;
 
-public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
+public class ProGuard implements Interface {
 
     private final String prefix;
     private final String settings;
 
-    private HashMap<String, List<genericStorageStringBool>> dependencies;
+    private final boolean willObfuscate;
+
+    private HashMap<String, List<GenericStorageStringBool>> dependencies;
     private List<String> visited;
 
     /// Generates jars using ProGuard
     ///
     /// @param prefix the prefix for the output jar
     /// @param settings the extra settings to pass to ProGuard for the creation of jars
-    public ObfuscationManagerProGuard(String prefix, String settings){
+    public ProGuard(String prefix, String settings, boolean willObfuscate){
         this.prefix = prefix;
         this.settings=settings;
+        this.willObfuscate=willObfuscate;
     }
 
 
     private void recursiveRead(String key, List<String> list){
         if(dependencies.containsKey(key) && !visited.contains(key)){
-            for(genericStorageStringBool val: dependencies.get(key)){
+            for(GenericStorageStringBool val: dependencies.get(key)){
                 if(val.check){
                     list.add(val.value);
                 }else{
@@ -76,10 +80,10 @@ public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
                         }
                         String projectPath=parts[1];
                         if(dependencies.containsKey(projectPath)){
-                            dependencies.get(projectPath).add(new genericStorageStringBool(parts[2],parts[0].startsWith("CP")));
+                            dependencies.get(projectPath).add(new GenericStorageStringBool(parts[2],parts[0].startsWith("CP")));
                         }else{
                             dependencies.put(projectPath,new ArrayList<>());
-                            dependencies.get(projectPath).add(new genericStorageStringBool(parts[2],parts[0].startsWith("CP")));
+                            dependencies.get(projectPath).add(new GenericStorageStringBool(parts[2],parts[0].startsWith("CP")));
                         }
                     }
                     else if(a.startsWith("DIR")){
@@ -88,10 +92,10 @@ public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
                         if(parts.length<3) continue;
                         String key=":"+Path.of(parts[2]).toAbsolutePath().relativize(name).toString().replace(File.separatorChar,':');
                         if(dependencies.containsKey(key)){
-                            dependencies.get(key).add(new genericStorageStringBool(parts[1],false));
+                            dependencies.get(key).add(new GenericStorageStringBool(parts[1],false));
                         }else{
                             dependencies.put(key,new ArrayList<>());
-                            dependencies.get(key).add(new genericStorageStringBool(parts[1],false));
+                            dependencies.get(key).add(new GenericStorageStringBool(parts[1],false));
                         }
                     }
                     else{
@@ -105,7 +109,7 @@ public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
                 for(String key:dependencies.keySet()){
                     if(key.equals(obj) || key.equals(":")){
                         visited.add(key);
-                        for(genericStorageStringBool val: dependencies.get(key)){
+                        for(GenericStorageStringBool val: dependencies.get(key)){
                             if(val.check){
                                 toWrite.add(val.value);
                             }else{
@@ -126,16 +130,21 @@ public class ObfuscationManagerProGuard implements ObfuscatorManagerInterface{
 
     @Override
     public void inject(JarFile jar, InjectionData data) {
-        //if there is no entry point there is no reason to inject since it's either an unsopported plugin type or a jar that was not build by me.
+        //if there is no entry point there is no reason to inject since it's either an unsupported plugin type or a jar that was not build by me.
         //for the same reason,
         if(data.main.isEmpty()) return;
 
         //First, build the config.pro file
         String configName="data/Outputs/Injection/Proguard/config"+jar.toString().replace(".","").replace("@","")+".pro";
         writeToConfig(jar,data,configName);
+        int res=commandExecute.runComm(new File(System.getProperty("user.dir")),new String[]{"java", "-jar","lib/proguard-7.10.0/lib/proguard.jar","@"+configName},null);
+        if ( res== 0) {
+//            Helper.printResultCyan("\t\tOutput: ","worked");
+            JarEntryData entryData=new JarEntryData();
+            entryData.result="data/Jars/"+prefix+Path.of(jar.getName()).getFileName();
+            entryData.score=willObfuscate ? 1 : 0;
 
-        if (commandExecute.runComm(new File(System.getProperty("user.dir")),new String[]{"java", "-jar","lib/proguard-7.10.0/lib/proguard.jar","@"+configName},null) == 0) {
-            Helper.printResultCyan("\t\tOutput: ","worked");
+            data.addEntry(entryData);
         }
     }
 }

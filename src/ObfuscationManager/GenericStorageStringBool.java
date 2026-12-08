@@ -1,10 +1,10 @@
 package ObfuscationManager;
 
-public class genericStorageStringBool {
+public class GenericStorageStringBool {
     String value="";
     boolean check=false;
 
-    genericStorageStringBool(String val, boolean bool){
+    GenericStorageStringBool(String val, boolean bool){
         this.value=val;
         this.check=bool;
     }

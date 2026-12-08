@@ -11,7 +11,6 @@ public class InjectionData extends JarDataAbstract{
     public List<String> main=new ArrayList<>();
     PluginType type;
     public Path filePath;
-    List<JarEntryData> entryList=new ArrayList<>();
     public List<String> dependencies=new ArrayList<>();
     public Path source;
 
@@ -26,7 +25,22 @@ public class InjectionData extends JarDataAbstract{
     }
 
     public String getJson(){
-        return "{\"Main\":\""+main.toString().replace("[","").replace("]","")+"\",\"Type\":\""+type+"\",\"filePath\":\""+filePath+"}";
+        String ret= "{\"Main\":\""
+                +main.toString().replace("[","").replace("]","")
+                +"\",\"Type\":\""
+                +type
+                +"\",\"filePath\":\""
+                +filePath
+                +"\",\"generatedJars\":[";
+
+        boolean notSingle=false;
+        for(JarEntryData a: entryList){
+            if(notSingle) ret=ret.concat(",");
+            ret=ret.concat(a.payloadsToJson());
+            notSingle=true;
+        }
+
+        return ret+"]}";
     }
 
     @Override

@@ -1,21 +1,17 @@
 package JarTools;
 
 import BuildTools.BuildData;
-import BytecodeIteration.Injection.GenerateDataClassTraveller;
-import BytecodeIteration.Injection.InjectionClassTravellerAbstract;
-import BytecodeIteration.Injection.InjectionClassTravellerSimple;
-import BytecodeIteration.Injection.InjectionMethodTravellerSimple;
-import InjectionMethods.InjectionMethodEverywhere;
-import InjectionMethods.InjectionMethodFirstMain;
+import BytecodeIteration.Injection.ClassTraveller.GenerateData;
+import BytecodeIteration.Injection.MethodTraveller.Simple;
+import InjectionMethods.Everywhere;
+import InjectionMethods.FirstMain;
 import Main.Helper;
 import BuildTools.PluginType;
-import ObfuscationManager.ObfuscationManagerBytecode;
-import ObfuscationManager.ObfuscationManagerProGuard;
-import ObfuscationManager.ObfuscatorManagerInterface;
-import PayloadGenerators.PayloadGeneratorPrintB64;
+import ObfuscationManager.Bytecode;
+import ObfuscationManager.ProGuard;
+import ObfuscationManager.Interface;
+import PayloadGenerators.PrintB64;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.Opcodes;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -40,29 +36,27 @@ public class JarInjector {
     boolean VERBOSE=false;
 
     //Obfuscators
-    List<ObfuscatorManagerInterface> obfuscators=new ArrayList<>();
+    List<Interface> obfuscators=new ArrayList<>();
 
     ///all the methods to use are placed here
     public JarInjector(){
-        obfuscators.add(new ObfuscationManagerBytecode(
-                InjectionClassTravellerSimple::new,
-                InjectionMethodTravellerSimple::new,
-                List.of(new PayloadGeneratorPrintB64()),
-                Arrays.asList(new InjectionMethodFirstMain(),new InjectionMethodEverywhere()),
+        obfuscators.add(new Bytecode(
+                BytecodeIteration.Injection.ClassTraveller.Simple::new,
+                Simple::new,
+                List.of(new PrintB64()),
+                Arrays.asList(new FirstMain(),new Everywhere()),
                 Arrays.asList("testPayload", "https://testLink.dsv.su.se"),
-                "simpleInjection"
+                "simpleInjection",
+                true
         ));
-        obfuscators.add(new ObfuscationManagerProGuard(
-                "proGuardNoSettings_",
-                ""
-        ));
-        obfuscators.add(new ObfuscationManagerBytecode(
-                InjectionClassTravellerSimple::new,
-                InjectionMethodTravellerSimple::new,
+        obfuscators.add(new Bytecode(
+                BytecodeIteration.Injection.ClassTraveller.Simple::new,
+                Simple::new,
                 List.of(),
                 List.of(),
                 List.of(),
-                "noInjection"
+                "noInjection",
+                false
         ));
 
 
@@ -70,6 +64,7 @@ public class JarInjector {
         String[] prefixes={"NoShrink","NoOptimize","AggressiveOptimize","NoObfuscation"};
 
         int combinations=(int)Math.pow(2d, (double) arguments.length);
+
 
         for(int i=0;i<combinations;i++){
             //the 1 is there because this removes the leading 1 created by 2^n and actually is a representation of i
@@ -83,20 +78,16 @@ public class JarInjector {
                }
             }
             if(currentSetting.isBlank()){
-                currentPrefix=currentPrefix.concat("NoSettings");
+                currentPrefix=currentPrefix.concat("Default");
             }
 
             //skip possible situations that can cause conflicts
             if(currentSetting.contains("-dontoptimize") && currentSetting.contains("-optimizeaggressively")) continue;
 
-//            currentPrefix=currentPrefix.concat("_");
-//            System.out.println(currentPrefix);
-//            System.out.println(currentSetting);
-//            System.out.println("\n------------\n");
-
-            obfuscators.add(new ObfuscationManagerProGuard(
+            obfuscators.add(new ProGuard(
                     currentPrefix,
-                    currentSetting
+                    currentSetting,
+                    !currentSetting.contains("NoObfuscation")
             ));
         }
 
@@ -153,7 +144,7 @@ public class JarInjector {
                     if(entry.getRealName().endsWith(".class")){
                         try(InputStream classStream= entries.getInputStream(entry)){
                             ClassReader cr=new ClassReader(classStream.readAllBytes());
-                            cr.accept(new GenerateDataClassTraveller(ASM9,outp,entry.getRealName()),ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                            cr.accept(new GenerateData(ASM9,outp,entry.getRealName()),ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
                         }catch (Exception e){
                             Helper.printRed("\tError (Injection Data Generation): Exception arose on the inputStream of "+entry.getRealName()+":\n"+e);
                         }
@@ -178,7 +169,7 @@ public class JarInjector {
             outp=generateData(jar);
             outp.dependencies=buildData.dependenciesData;
             outp.source=buildData.sourcePath;
-            for(ObfuscatorManagerInterface obf:obfuscators){
+            for(Interface obf:obfuscators){
                 obf.inject(jar,outp);
             }
         }catch (Exception e){

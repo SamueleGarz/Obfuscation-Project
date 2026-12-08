@@ -1,11 +1,10 @@
 package DetectionManager;
 
 import JarTools.DetectionData;
-import JarTools.InjectionData;
 
 import java.util.jar.JarFile;
 
-public interface DetectionManagerInterface {
+public interface Interface {
 
     /// Pass a jarEntry to iterate and analyze based on some criteria
     /// @param jar The JarFile to target for detection

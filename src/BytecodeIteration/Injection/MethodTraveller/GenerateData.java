@@ -1,15 +1,15 @@
-package BytecodeIteration.Injection;
+package BytecodeIteration.Injection.MethodTraveller;
 
 import JarTools.InjectionData;
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.MethodVisitor;
 
-public class GenerateDataMethodTraveller extends MethodVisitor {
+public class GenerateData extends MethodVisitor {
 
     InjectionData data;
     final String name;
 
-    protected GenerateDataMethodTraveller(int api, InjectionData data, String name) {
+    public GenerateData(int api, InjectionData data, String name) {
         super(api);
         this.data=data;
         this.name=name;

@@ -8,7 +8,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class PayloadGeneratorPrintB64 implements PayloadGeneratorInterface<Consumer<MethodVisitor>>{
+public class PrintB64 implements Interface<Consumer<MethodVisitor>> {
     /// Produce a payload that consists of the instructions required to add in the bytecode stack the operation to produce System.out.println(Base64.decode(base))
     /// @param base The base string to be used for the payload. It's actual use can depend based on implementation
     /// @return the list of methods to be consumed by a methodTraveller to add the instructions to the stack

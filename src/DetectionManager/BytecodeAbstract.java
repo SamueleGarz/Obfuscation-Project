@@ -8,7 +8,7 @@ import org.objectweb.asm.ClassWriter;
 
 import static org.objectweb.asm.Opcodes.ASM9;
 
-public abstract class DetectionManagerBytecodeAbstract implements DetectionManagerInterface {
+public abstract class BytecodeAbstract implements Interface {
 
     ///Used to make it so on creation of an instance of the class the constructor of a generic Abstract can be passed
     /// using Abstract::new
@@ -21,13 +21,15 @@ public abstract class DetectionManagerBytecodeAbstract implements DetectionManag
     private final InitiateClassTraveller initiateClassTraveller;
     private final Abstract.InitiateMethodTraveller methodTraveller;
     public final String identifier;
-    public final int threshold;
+    public final int detectionThreshold;
+    private final int visitorThreshold;
 
-    DetectionManagerBytecodeAbstract(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, String identifier, int threshold){
+    BytecodeAbstract(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, String identifier, int detectionThreshold, int visitorThreshold){
         this.initiateClassTraveller=ict;
         this.methodTraveller=methodTraveller;
         this.identifier=identifier;
-        this.threshold=threshold;
+        this.detectionThreshold=detectionThreshold;
+        this.visitorThreshold=visitorThreshold;
     }
 
     ///Explore the given classBytes using and ASM Class Reader and a Abstract
@@ -36,7 +38,7 @@ public abstract class DetectionManagerBytecodeAbstract implements DetectionManag
         JarEntryData result=new JarEntryData(entryName+identifier);
         ClassReader cr=new ClassReader(classBytes);
         ClassWriter cw=new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
-        Abstract detectionClassTraveller=this.initiateClassTraveller.create(ASM9,cw,result,methodTraveller, threshold);
+        Abstract detectionClassTraveller=this.initiateClassTraveller.create(ASM9,cw,result,methodTraveller, visitorThreshold);
         cr.accept(detectionClassTraveller,ClassReader.EXPAND_FRAMES);
 
         return result;

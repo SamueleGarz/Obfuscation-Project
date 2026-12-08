@@ -4,11 +4,11 @@ import JarTools.InjectionData;
 
 import java.util.jar.JarEntry;
 
-public class InjectionMethodEverywhereClass implements InjectionMethodInterface {
+public class Everywhere implements Interface {
 
     @Override
     public boolean isConditionTrue(JarEntry entry, InjectionData data) {
-        return entry.getName().endsWith(".class");
+        return true;
     }
 
     @Override
@@ -16,5 +16,4 @@ public class InjectionMethodEverywhereClass implements InjectionMethodInterface 
 
     @Override
     public void initiate(){}
-
 }
