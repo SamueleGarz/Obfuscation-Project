@@ -64,34 +64,36 @@ public class commandExecute {
                 build.environment().put("JAVA_HOME",jdkPath);
             }
 
-            try (Process proc = build.start()) {
-                Thread outThread=new Thread(()->readInto(proc.getInputStream(),outpStorage));
-                Thread errThread=new Thread(()->readInto(proc.getErrorStream(),errStorage));
+            try {
+                final Process proc = build.start();
+
+                Thread outThread = new Thread(() -> readInto(proc.getInputStream(), outpStorage));
+                Thread errThread = new Thread(() -> readInto(proc.getErrorStream(), errStorage));
                 outThread.start();
                 errThread.start();
 
-                int code=proc.waitFor();
+                int code = proc.waitFor();
                 outThread.join();
                 errThread.join();
-                proc.close();
 
-                if (VERBOSE) Helper.printResult("\tCode",String.valueOf(code),code==0);
+                if (VERBOSE) Helper.printResult("\tCode", String.valueOf(code), code == 0);
 
-                //print any and all errors
-                if (VERBOSE && code!=0) {
-                    Helper.printRed("\tError log for execution on "+target.getPath()+":");
-                    for (String a : errStorage){
-                        Helper.printRed("\t\t"+a);
+                // print any and all errors
+                if (VERBOSE && code != 0) {
+                    Helper.printRed("\tError log for execution on " + target.getPath() + ":");
+                    for (String a : errStorage) {
+                        Helper.printRed("\t\t" + a);
                     }
-                    if(errStorage.isEmpty()){
-                        for (String a : outpStorage){
-                            Helper.printRed("\t\t"+a);
+                    if (errStorage.isEmpty()) {
+                        for (String a : outpStorage) {
+                            Helper.printRed("\t\t" + a);
                         }
                     }
                 }
                 return code;
-            }catch (Exception e){
-                Helper.printRed("Exception arose while running the command "+ Arrays.toString(command) +" in directory "+target+" :\n"+e);
+            } catch (Exception e) {
+                Helper.printRed("Exception arose while running the command " + Arrays.toString(command)
+                        + " in directory " + target + " :\n" + e);
             }
         }
         return -1;
