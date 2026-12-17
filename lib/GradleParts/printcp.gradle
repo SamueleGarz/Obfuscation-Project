@@ -1,0 +1,22 @@
+allprojects { project ->
+    project.tasks.register("printCompileClasspath") {
+        def projectPath = project.path
+        def projectDir  = project.projectDir.absolutePath
+        def cfg = project.configurations.findByName("compileClasspath")
+        doLast {
+            println "DIR\t${projectPath}\t${projectDir}"
+            if (cfg != null) {
+                try {
+                    cfg.files.each { f ->
+                        println "CP\t${projectPath}\t${f.absolutePath}"
+                    }
+                    cfg.allDependencies.withType(ProjectDependency).each { dep ->
+                        println "DEP\t${projectPath}\t${dep.path}"
+                    }
+                } catch (Exception e) {
+                    System.err.println "skip ${projectPath}: ${e.message}"
+                }
+            }
+        }
+    }
+}

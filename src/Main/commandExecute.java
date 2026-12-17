@@ -25,6 +25,7 @@ public class commandExecute {
             String line;
             while ((line=reader.readLine())!=null){
                 holder.add(line);
+//                if(VERBOSE) Helper.print(line);
             }
         }catch (Exception e){
             Helper.printRed("Error (commandExecute): issue while reading the input stream: \n"+e);
@@ -63,6 +64,8 @@ public class commandExecute {
             if(jdkPath!=null){
                 build.environment().put("JAVA_HOME",jdkPath);
             }
+            build.environment().put("MAVEN_OPTS","-Xmx2g -XX:MaxMetaspaceSize=512m");
+            if(VERBOSE) Helper.printResultCyan("\tStarting process for", Arrays.toString(command));
 
             try (Process proc = build.start()) {
                 Thread outThread=new Thread(()->readInto(proc.getInputStream(),outpStorage));
@@ -75,11 +78,11 @@ public class commandExecute {
                 errThread.join();
                 proc.close();
 
-                if (VERBOSE) Helper.printResult("\tCode",String.valueOf(code),code==0);
+                if (VERBOSE) Helper.printResult("\t\tCode",String.valueOf(code),code==0);
 
                 //print any and all errors
                 if (VERBOSE && code!=0) {
-                    Helper.printRed("\tError log for execution on "+target.getPath()+":");
+                    Helper.printRed("\t\tError log for execution on "+target.getPath()+":");
                     for (String a : errStorage){
                         Helper.printRed("\t\t"+a);
                     }

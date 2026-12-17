@@ -22,14 +22,14 @@ public class Simple extends Abstract {
         }
         try{
             if (!payloads.isEmpty()){
-                String value="";
+                StringBuilder value= new StringBuilder();
                 for(PayloadData<Consumer<MethodVisitor>> data:payloads){
-                    value+=data.value+";";
+                    value.append(data.value).append(";");
                     for (Consumer<MethodVisitor> payload: data.payload){
                         payload.accept(this);
                     }
                 }
-                injectionData.addPayload(methodName,value,"visitCode");
+                injectionData.addPayload(methodName, value.toString(),"visitCode");
             }
         }catch (Exception e){
             Helper.printRed("Exception arose while injecting payload into"+methodName+":\n"+e);

@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.jar.JarFile;
+import java.util.stream.Stream;
 
 public class MainWorker {
 
@@ -43,6 +44,7 @@ public class MainWorker {
         builders.add(new BuildGradle());
         builders.add(new BuildMaven());
     }
+    
 
     /// Given a target file, checks if it's not null, a directory and if it can be read. If so, checks if the jar can be built using Gradle (for now, only with the wrapper) or Maven (only wrapper)
     ///
@@ -105,12 +107,12 @@ public class MainWorker {
         // Check if the folders exists and create them if not
         try {
             Files.createDirectories(Path.of(System.getProperty("data.dir","data")+"/Jars"));
-            Files.createDirectories(Path.of(System.getProperty("data.dir","data")+"/Sources"));
+            Files.createDirectories(Path.of(System.getProperty("data.dir","data")+"/SourcesTest"));
         } catch (Exception e){
             Helper.printRed("Exception arose while creating the /Jars and /Sources repositories:\n"+e);
         }
 
-        File sources = new File(System.getProperty("data.dir","data")+"/Sources");
+        File sources = new File(System.getProperty("data.dir","data")+"/SourcesTest");
 
         //Find the projects inside the data/Sources folder
         File[] sourceFiles=sources.listFiles();
@@ -126,10 +128,13 @@ public class MainWorker {
         //is first
         //-------------------------------------------------------------------------------------------------------------
         if(OPERATION<2){
+            int len=sourceFiles.length;
+            int counter=0;
             List<InjectionData> injectionData = new ArrayList<>();
             for (File file : sourceFiles) {
+                counter++;
                 // Print name of each file in the data/Sources folder
-                if(VERBOSE) Helper.print("- "+file.getName());
+                if(VERBOSE) Helper.print(counter+"/"+len+" "+file.getName());
 
                 //Check if each compiles properly with one of the methods
                 BuildData buildRes=builds(file);
@@ -168,45 +173,48 @@ public class MainWorker {
         if(OPERATION==0 || OPERATION==2){
             //Detection module
             //-------------------------------------------------------------------------------------------------------------
-            File jars = new File(System.getProperty("data.dir","data")+"/Jars");
-            File[] jarFiles=jars.listFiles();
-            if (jarFiles == null) {
-                return;
-            }
+            Path jars = Path.of(System.getProperty("data.dir","data")+"/Jars");
+            if(!Files.isDirectory(jars)){
+                Helper.printRed("Error in the reading of /Jars: Folder is not a directory");
+            }else{
 
-            List<DetectionData> detectionData=new ArrayList<>();
-            for(File file: jarFiles){
+                List<DetectionData> detectionData=new ArrayList<>();
+                try(Stream<Path> paths= Files.walk(jars)){
+                    paths.filter( Files::isRegularFile)
+                            .filter(p->p.toString().endsWith(".jar"))
+                            .forEach(path -> {
+                                DetectionData temp= new DetectionData(path);
+                                jarDetector.jarExplorer(temp);
+                                detectionData.add(temp);
+                            });
+                } catch (Exception e) {
+                    Helper.printRed("Error while performing the Files.walk in detection on /Jars:\n"+e);
+                }
 
-                if (file.isDirectory()) continue;
+                if(VERBOSE){
+                    Helper.print("Detection Data:");
+                    for(DetectionData d:detectionData){
+                        d.printNonEmpty("\t");
+                    }
+                }
 
-                DetectionData temp=new DetectionData(file.toPath());
-                jarDetector.jarExplorer(temp);
-                detectionData.add(temp);
-            }
-
-
-            if(VERBOSE){
-                Helper.print("Detection Data:");
-                for(DetectionData d:detectionData){
-                    d.printNonEmpty("\t");
+                Date date = new Date() ;
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss") ;
+                try(FileWriter writer=new FileWriter(System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json")){
+                    writer.write("{\"DetectionResults\":[\n");
+                    boolean notSingle=false;
+                    for(DetectionData d:detectionData){
+                        if(notSingle) writer.write(",\n");
+                        else writer.write("\n");
+                        writer.write(d.getJson());
+                        notSingle=true;
+                    }
+                    writer.write("]}");
+                } catch (Exception e) {
+                    Helper.printRed("Error while writing detection data into "+System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json"+":\n"+e);
                 }
             }
 
-            Date date = new Date() ;
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss") ;
-            try(FileWriter writer=new FileWriter(System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json")){
-                writer.write("{\"DetectionResults\":[\n");
-                boolean notSingle=false;
-                for(DetectionData d:detectionData){
-                    if(notSingle) writer.write(",\n");
-                    else writer.write("\n");
-                    writer.write(d.getJson());
-                    notSingle=true;
-                }
-                writer.write("]}");
-            } catch (Exception e) {
-                Helper.printRed("Error while writing detection data into "+System.getProperty("data.dir","data")+"/Outputs/Detection/"+dateFormat.format(date)+".json"+":\n"+e);
-            }
 
             Helper.printResultCyan("Detection - Time elapsed (milliseconds)",String.valueOf(Duration.between(start,Instant.now()).toMillis()));
         }

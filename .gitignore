@@ -30,7 +30,11 @@ bin/
 .DS_Store
 
 data/
-lib/
+lib/JDKs
+lib/proguard-7.10.0
+lib/asm-9.12-20261019.181207-7.jar
+lib/proguard-7.10.0.tar.gz
 tools/Gradle
 tools/Maven
 tools/VisualTools/bootstrap
+target/

@@ -24,6 +24,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.zip.ZipFile;
 
 import static org.objectweb.asm.Opcodes.ASM9;
 
@@ -44,10 +45,11 @@ public class JarInjector {
                 BytecodeIteration.Injection.ClassTraveller.Simple::new,
                 Simple::new,
                 List.of(new PrintB64()),
-                Arrays.asList(new FirstMain(),new Everywhere()),
-                Arrays.asList("testPayload", "https://testLink.dsv.su.se"),
+                List.of(new FirstMain()),
+                List.of("https://testLink.dsv.su.se"),
                 "simpleInjection",
-                true
+                true,
+                "simple"
         ));
         obfuscators.add(new Bytecode(
                 BytecodeIteration.Injection.ClassTraveller.Simple::new,
@@ -56,40 +58,48 @@ public class JarInjector {
                 List.of(),
                 List.of(),
                 "noInjection",
-                false
+                false,
+                "original"
+        ));
+
+        obfuscators.add(new ProGuard(
+                "proguard",
+                "",
+                true,
+                "fullProGuard"
         ));
 
 
-        String[] arguments={"-dontshrink","-dontoptimize","-optimizeaggressively","-dontobfuscate"};
-        String[] prefixes={"NoShrink","NoOptimize","AggressiveOptimize","NoObfuscation"};
+//        String[] arguments={"-dontshrink","-dontoptimize","-optimizeaggressively","-dontobfuscate"};
+//        String[] prefixes={"NoShrink","NoOptimize","AggressiveOptimize","NoObfuscation"};
+//
+//        int combinations=(int)Math.pow(2d, (double) arguments.length);
 
-        int combinations=(int)Math.pow(2d, (double) arguments.length);
 
-
-        for(int i=0;i<combinations;i++){
-            //the 1 is there because this removes the leading 1 created by 2^n and actually is a representation of i
-            String currentCombination=Integer.toBinaryString(combinations| i).substring(1);
-            String currentSetting="";
-            String currentPrefix="proGuard";
-            for(int j=0;j<arguments.length;j++){
-               if(currentCombination.charAt(j)=='1'){
-                   currentSetting=currentSetting.concat(arguments[j]+" ");
-                   currentPrefix=currentPrefix.concat(prefixes[j]);
-               }
-            }
-            if(currentSetting.isBlank()){
-                currentPrefix=currentPrefix.concat("Default");
-            }
-
-            //skip possible situations that can cause conflicts
-            if(currentSetting.contains("-dontoptimize") && currentSetting.contains("-optimizeaggressively")) continue;
-
-            obfuscators.add(new ProGuard(
-                    currentPrefix,
-                    currentSetting,
-                    !currentSetting.contains("NoObfuscation")
-            ));
-        }
+//        for(int i=0;i<combinations;i++){
+//            //the 1 is there because this removes the leading 1 created by 2^n and actually is a representation of i
+//            String currentCombination=Integer.toBinaryString(combinations| i).substring(1);
+//            String currentSetting="";
+//            String currentPrefix="proGuard";
+//            for(int j=0;j<arguments.length;j++){
+//               if(currentCombination.charAt(j)=='1'){
+//                   currentSetting=currentSetting.concat(arguments[j]+" ");
+//                   currentPrefix=currentPrefix.concat(prefixes[j]);
+//               }
+//            }
+//            if(currentSetting.isBlank()){
+//                currentPrefix=currentPrefix.concat("Default");
+//            }
+//
+//            //skip possible situations that can cause conflicts
+//            if(currentSetting.contains("-dontoptimize") && currentSetting.contains("-optimizeaggressively")) continue;
+//
+//            obfuscators.add(new ProGuard(
+//                    currentPrefix,
+//                    currentSetting,
+//                    !currentSetting.contains("NoObfuscation")
+//            ));
+//        }
 
     }
 
@@ -123,13 +133,19 @@ public class JarInjector {
                         if (line.contains(outp.type.entryName)){
                             //remove the prefix while taking into consideration that sometimes all could be in a single line
                             //TODO: make the system more robust
+                            //TODO: fix weakness to comments, lines that are commented need to be ignored
                             if (outp.type.entryPath.endsWith(".json")){
                                 int begin=line.indexOf("\"main\":[\"")+"\"main\":[\"".length();
                                 outp.main.add(line.substring(begin,line.indexOf("\"",begin)).strip().replace(".","/")+".class");
                                 if(VERBOSE) Helper.printResultCyan("\t\tFound the .json ",line.substring(begin,line.indexOf("\"",begin)).strip().replace(".","/")+".class");
                             }else if(outp.type.entryPath.endsWith(".yml")){
-                                outp.main.add(line.substring(line.indexOf("main:")+"main:".length()).strip().replace(".","/")+".class");
-                                if(VERBOSE) Helper.printResultCyan("\t\tFound the .yml ",line.substring(line.indexOf("main:")+"main:".length()).strip().replace(".","/")+".class");
+                                String mainString=line.substring(line.indexOf("main:")+"main:".length()).strip();
+                                if(mainString.startsWith("$") || mainString.startsWith("@")) {
+                                    if (VERBOSE) Helper.printRed("\t\tError Injector EntrypointLoop for yml " + test + ": Non-resolved entrypoint");
+                                }else{
+                                    outp.main.add(mainString.replace(".","/")+".class");
+                                }
+                                if(VERBOSE) Helper.printResultCyan("\t\tFound the .yml ",mainString.replace(".","/")+".class");
                             }
                         }
                     }
@@ -153,7 +169,12 @@ public class JarInjector {
                 if(VERBOSE)Helper.printResultCyan("\t\tNEOFORGE, FORGE 1.13+ or FORGE 1.12 or older",outp.main.toString());
             }
         }else if(VERBOSE) Helper.printRed("\tError (Injection): No type matches the given jar");
-        
+
+        if(entries.stream().noneMatch(e->e.getName().endsWith("class"))){
+            outp.main=new ArrayList<>();
+            if(VERBOSE)Helper.printRed("\t\tError in JarInjector generate data: the file does not contain any .class classes");
+        }
+
         return outp;
     }
 

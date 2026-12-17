@@ -36,18 +36,33 @@ public class Bytecode extends BytecodeAbstract {
     /// @param injectionMethods the list of injection methods. Each generator will be associated with an injectionMethod. If there are fewer methods than generators, the last method will be used for all remaining generators.
     /// @param bases            as above, list of strings to be passed to the generators. If fewer are passed, the last one will be repeated.
     /// @param prefix           The suffix to be used when naming the jars produced by the instance
-    public Bytecode(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, List<Interface<Consumer<MethodVisitor>>> generators, List<InjectionMethods.Interface> injectionMethods, List<String> bases, String prefix, boolean willObfuscate) {
+    public Bytecode(InitiateClassTraveller ict, Abstract.InitiateMethodTraveller methodTraveller, List<Interface<Consumer<MethodVisitor>>> generators, List<InjectionMethods.Interface> injectionMethods, List<String> bases, String prefix, boolean willObfuscate, String folder) {
         super(ict, methodTraveller);
         this.payloadGenerators=generators;
         this.injectionMethods=injectionMethods;
         this.bases=bases;
-        this.prefix = prefix;
         this.willObfuscate = willObfuscate;
+        this.prefix=folderExists(folder)+prefix;
+    }
+
+    public String folderExists(String folder){
+        String temp="";
+        if(!folder.isBlank()){
+            try {
+                Files.createDirectories(Path.of(System.getProperty("data.dir","data")+"/Jars/"+folder));
+                temp=folder+"/";
+            } catch (Exception e){
+                Helper.printRed("Exception arose while creating the Folder \""+folder+"\" for the jars repositories in injection Bytecode:\n"+e);
+                temp="";
+            }
+        }
+        return temp;
     }
 
     @Override
     public void inject(JarFile jar, InjectionData data) {
-        try(JarOutputStream out=new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(Path.of("data/Jars/"+ prefix +Path.of(jar.getName()).getFileName()))))){
+        if(data.main.isEmpty()) return;
+        try(JarOutputStream out=new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(Path.of("data/Jars/"+ prefix +"---"+data.source.toString().replace("/","_")+"---"+Path.of(jar.getName()).getFileName()))))){
             //reset before a new loop to ensure accuracy
             for (InjectionMethods.Interface injectionMethod:injectionMethods){
                 injectionMethod.initiate();
@@ -98,4 +113,5 @@ public class Bytecode extends BytecodeAbstract {
             Helper.printRed("\tError (Injection): Exception arose while creating the JarOutputStream for "+Path.of(jar.getName()).getFileName()+": \n"+e);
         }
     }
+
 }

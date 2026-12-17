@@ -10,4 +10,8 @@ public interface Interface {
     /// @param data The InjectionData to take data for injection from
     void inject(JarFile jar, InjectionData data);
 
+    /// A call to check for the existence of a directory. If present, return the folder var, otherwise and empty string
+    /// @param folder the folder that should exist under /Jars
+    /// @return either folder or an empty string
+    String folderExists(String folder);
 }

@@ -43,6 +43,7 @@ public class Bytecode extends BytecodeAbstract {
             int sum=0;
             for(JarEntryData entry: dummy){
                 sum+=entry.score;
+                data.addEntry(entry);
             }
             //no need to check for tot because if type is percentage then at least one entry was seen
             if(sum>0){

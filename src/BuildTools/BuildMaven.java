@@ -8,10 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class BuildMaven implements BuilderInterface{
     ///Maven presence indicators
     public static final List<String> INDICATOR_FILEs =List.of("pom.xml");
+
+    private Path builderLocation=null;
+
 
     @Override
     public BuildData apply(File target) {
@@ -37,7 +42,7 @@ public class BuildMaven implements BuilderInterface{
     @Override
     public boolean wrapperExists(File target) {
         if(!Helper.isValidDir(target)) return false;
-        return Files.exists(Paths.get(target.getPath().concat("/mvn")));
+        return Files.exists(Paths.get(target.getPath().concat("/mvnw")));
     }
 
     @Override
@@ -51,12 +56,49 @@ public class BuildMaven implements BuilderInterface{
 
     @Override
     public boolean isBuildToolPresent() {
-        return false;
+        boolean found=false;
+        try(Stream<Path> paths=Files.walk(Path.of("tools/Maven"))){
+            java.util.Optional<Path> result =paths.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().equals("mvn")).findFirst();
+            found=result.isPresent();
+            if(found){
+                this.builderLocation=result.get().toAbsolutePath();
+            }
+        }catch (Exception e){
+            Helper.printRed("Error: an issue occurred during the check for the presence of Gradle in tools");
+        }
+        return found;
     }
 
     @Override
     public BuildData buildWithoutWrapper(File target) {
-        return new BuildData(target.toPath(),false, BuildType.MAVEN);
+        BuildData ret=new BuildData(target.toPath(),false, BuildType.MAVEN);
+
+        String outpFile="/tmp/cp"+target.getName().replace("/","").replace(".","")+".txt";
+
+        if (commandExecute.runComm(target,new String[]{builderLocation.toString(),"-B", "package", "-DskipTests"},null) == 0) {
+            if(commandExecute.runComm(target,new String[]{builderLocation.toString(),"-B", "dependency:build-classpath", "-Dmdep.outputFile="+outpFile, "-DincludeScope=compile"},"")==0){
+                ret.builds=true;
+
+                if(Files.exists(Path.of(outpFile))){
+                    try{
+                        String cp=Files.readString(Path.of(outpFile)).trim();
+                        for(String entry: cp.split(Pattern.quote(File.pathSeparator))){
+                            if(entry.isBlank()) continue;
+                            ret.dependenciesData.add(entry);
+                        }
+                    } catch (Exception e) {
+                        Helper.printRed("Error Maven builder: cannot read outp file "+outpFile+":\n"+e);
+                    }
+                }
+
+            }
+        }
+        try{
+            Files.deleteIfExists(Path.of(outpFile));
+        }catch (Exception e){
+            Helper.printRed("Error Maven builder: cannot read delete file "+outpFile+":\n"+e);
+        }
+        return ret;
     }
 
     public BuildMaven(){

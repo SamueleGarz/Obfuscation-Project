@@ -3,6 +3,7 @@
     <option name="MAIN_CLASS_NAME" value="Main.MainWorker" />
     <module name="Obfuscation" />
     <option name="PROGRAM_PARAMETERS" value="true 1" />
+    <option name="VM_PARAMETERS" value="-Xmx2048m" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
