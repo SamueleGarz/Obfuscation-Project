@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class JarDataAbstract {
-    List<JarEntryData> entryList=new ArrayList<>();
+    public List<JarEntryData> entryList=new ArrayList<>();
 
     public boolean addEntry(JarEntryData data){
         if(entryList==null || data==null) return false;

@@ -5,7 +5,7 @@ import java.io.File;
 ///Class that contains useful functions
 public class Helper {
 
-    public static enum TextColors{
+    public enum TextColors{
         BLACK("\u001B[30m"),
         RED("\u001B[31m"),
         GREEN("\u001B[32m"),
@@ -20,7 +20,7 @@ public class Helper {
         ;
         public final String value;
 
-        private TextColors(String value){
+        TextColors(String value){
             this.value=value;
         }
     }

@@ -19,7 +19,7 @@ public enum PluginType {
     public final String entryPath;
     public final String entryName;
 
-    private PluginType(String entryPath, String entryName) {
+    PluginType(String entryPath, String entryName) {
         this.entryPath=entryPath;
         this.entryName=entryName;
     }

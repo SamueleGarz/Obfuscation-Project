@@ -22,6 +22,16 @@
         <junit.version>5.11.4</junit.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.codehaus.plexus</groupId>
+                <artifactId>plexus-utils</artifactId>
+                <version>4.0.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- ASM core: ClassReader/ClassWriter/ClassVisitor/MethodVisitor/FieldVisitor/
              AnnotationVisitor/Handle/Opcodes are all in this artifact. No asm-tree,
@@ -38,6 +48,12 @@
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-artifact</artifactId>
+            <version>3.9.16</version>
         </dependency>
     </dependencies>
 

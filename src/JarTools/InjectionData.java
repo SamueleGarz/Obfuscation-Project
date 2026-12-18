@@ -14,7 +14,7 @@ public class InjectionData extends JarDataAbstract{
     public List<String> dependencies=new ArrayList<>();
     public Path source;
 
-    InjectionData(){
+    public InjectionData(){
         type=PluginType.OTHER;
         this.filePath=null;
     }

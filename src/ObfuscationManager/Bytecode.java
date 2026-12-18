@@ -91,7 +91,7 @@ public class Bytecode extends BytecodeAbstract {
                         out.write(res);
                         out.closeEntry();
 
-                        entryData.result="data/Jars/"+ prefix +Path.of(jar.getName()).getFileName();
+                        entryData.result="data/Jars/"+ prefix +"---"+data.source.toString().replace("/","_")+"---"+Path.of(jar.getName());
                         entryData.score=willObfuscate ? 1 : 0;
 
                         data.addEntry(entryData);

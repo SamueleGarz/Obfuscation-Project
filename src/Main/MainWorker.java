@@ -5,7 +5,6 @@ import JarTools.DetectionData;
 import JarTools.InjectionData;
 import JarTools.JarDetector;
 import JarTools.JarInjector;
-import com.sun.tools.jconsole.JConsoleContext;
 
 import java.awt.*;
 import java.io.File;
@@ -18,7 +17,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
 public class MainWorker {
@@ -32,9 +30,12 @@ public class MainWorker {
     JarDetector jarDetector= new JarDetector();
 
     ///Array list of all the building tools to be used
-    List<BuilderInterface> builders=new ArrayList<>();
+    public List<BuilderInterface> builders;
     ///Loads all the builders to be used for building
     public void loadBuilder(){
+        builders=new ArrayList<>();
+
+        //this is a check mainly to ensure that the tools dir exists or if not is at least created
         try {
             Files.createDirectories(Path.of(System.getProperty("tools.dir","tools")));}
         catch (Exception e){

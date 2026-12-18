@@ -168,8 +168,8 @@ public class ProGuard implements Interface {
                             if(versionControl.containsKey(depName)){
                                 GenericStorageStringBool old=versionControl.get(depName);
                                 try{
-                                    ComparableVersion newV=new ComparableVersion(parts[2].substring(parts[2].indexOf("-", parts[2].lastIndexOf("/"))+1,parts[2].lastIndexOf(".")));
-                                    ComparableVersion oldV=new ComparableVersion(old.value.substring(old.value.indexOf("-", old.value.lastIndexOf("/"))+1,old.value.lastIndexOf(".")));
+                                    ComparableVersion newV=new ComparableVersion(parts[2].substring(parts[2].lastIndexOf("-")+1,parts[2].lastIndexOf(".")));
+                                    ComparableVersion oldV=new ComparableVersion(old.value.substring(old.value.lastIndexOf("-")+1,old.value.lastIndexOf(".")));
 
                                     if(old.value.contains("-all.jar") && !parts[2].contains("-all.jar") && newV.compareTo(oldV)==0){
                                         old.value=parts[2];
@@ -261,7 +261,7 @@ public class ProGuard implements Interface {
         if ( res== 0) {
 //            Helper.printResultCyan("\t\tOutput: ","worked");
             JarEntryData entryData=new JarEntryData();
-            entryData.result="data/Jars/"+prefix+Path.of(jar.getName()).getFileName();
+            entryData.result="data/Jars/"+ prefix +"---"+data.source.toString().replace("/","_")+"---"+Path.of(jar.getName());
             entryData.score=willObfuscate ? 1 : 0;
 
             data.addEntry(entryData);

@@ -8,7 +8,7 @@ public enum BuildType {
 
     public final String buildDir;
 
-    private BuildType(String buildDir) {
+    BuildType(String buildDir) {
         this.buildDir = buildDir;
     }
 }
