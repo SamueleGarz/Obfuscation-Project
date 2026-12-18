@@ -123,8 +123,6 @@ public class JarInjector {
             }
         }
         if(test!=null){
-            //TODO: For now, this skips over Forge and NeoForge, in the future might be best to see if adding them is possible
-            //TODO: There is currently no consideration for the possibility that a project compiles into multiple jars. Would assuming that the entrypoint remains unchanged wrong?
             if(!outp.type.entryName.isBlank()){
                 //read the entry file and look for the specified entrypoint and add it to the outp.main
                 try(BufferedReader bjs=new BufferedReader(new InputStreamReader(entries.getInputStream(test), StandardCharsets.UTF_8))){
@@ -181,8 +179,6 @@ public class JarInjector {
     /// Explores a given .jar
     ///
     /// @param toJar Path to the jar file to explore using JarFile
-    ///
-    /// TODO: add a filter method or class for every entry to decide when to apply what transformation / insertion / ecc.
     public InjectionData jarExplorer(Path toJar, BuildData buildData){
         if(VERBOSE) Helper.printResultCyan("\tFound a jar",toJar.toString());
         InjectionData outp=new InjectionData();
